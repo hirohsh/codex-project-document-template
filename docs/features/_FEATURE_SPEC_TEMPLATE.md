@@ -7,7 +7,7 @@ version: "0.1.0"
 last_updated: "{{REQUIRED:YYYY-MM-DD}}"
 owners:
   - "{{REQUIRED:OWNER}}"
-parent_spec: "docs/PROJECT_SPEC.md"
+parent_spec: "{{REQUIRED:CANONICAL_SPEC_PATH}}"
 requirement_ids:
   - "{{REQUIRED:REQ-001}}"
 acceptance_ids:
@@ -15,12 +15,34 @@ acceptance_ids:
 test_ids:
   - "{{REQUIRED:TEST-001}}"
 applies_to:
-  - "{{REQUIRED:PATH_OR_COMPONENT}}"
+  - "{{REQUIRED:REQ_AC_PATH_PHASE_OR_ALL}}"
+supersedes: []
+superseded_by: null
 ---
 
 # {{REQUIRED:FEATURE_NAME}} feature specification
 
-> この文書は、[INDEX](../INDEX.md)の `canonical_spec` から独立してレビューする必要がある機能詳細だけを持ちます。`parent_spec` はリポジトリルート相対で `canonical_spec` と同じパスを記載します。プロジェクト全体の目的、優先度、REQ、AC、TESTを複製・再定義しません。新しいREQ、AC、TESTが必要なら、先に親仕様を更新します。
+> この文書は、`parent_spec` が示す正本から独立してレビューする必要がある機能詳細だけを持ちます。`parent_spec` はリポジトリルート相対で `docs/INDEX.md` の `canonical_spec` と同じパスを記載します。プロジェクト全体の目的、優先度、REQ、AC、TESTを複製・再定義しません。新しいREQ、AC、TESTが必要なら、先に親仕様を更新します。
+
+## Document rules
+
+Feature status:
+
+`draft | review | approved | implementing | verified | superseded`
+
+- `applies_to` には `REQ:<ID>`、`AC:<ID>`、`PATH:<repository-relative-glob>`、`PHASE:<phase-name>`、`ALL` のいずれかを記載する。
+- `last_updated` は、状態、Scope、振る舞い、契約、リスク、置換関係を変更した場合だけ更新する。
+- Feature文書は親仕様に定義済みのREQ、AC、TESTを具体化してよいが、新しい必須要件、受入条件、検証ゲートを正本外で追加してはならない。
+- 補足が親ACの意味を変える場合は、Feature文書ではなく親仕様を明示的な承認後に修正する。
+- `RULE-*`、`CONTRACT-*`、`SCENARIO-*` はこのFeature文書内で一意とする。
+
+値の意味:
+
+- `none`: 項目は適用されるが、該当するものが存在しない
+- `not_applicable`: 項目が適用されない。理由を記載する
+- `unknown`: 現時点では不明で、調査または判断が必要
+- `pending`: 実施予定だが未実施
+- `blocked`: 依存関係または未決事項により進行できない
 
 ## 0. Codex実行サマリー
 
@@ -69,6 +91,8 @@ applies_to:
 
 ### 状態マトリクス
 
+該当しない状態行は削除してよい。適用され得るが未対応の状態は削除せず、期待動作または未対応理由を記載する。
+
 | 状態 | 表示・出力 | 許可する操作 | 遷移 | 永続化 |
 | --- | --- | --- | --- | --- |
 | default | {{REQUIRED:CONTENT}} | {{REQUIRED:ACTIONS}} | {{REQUIRED:EVENT}} | {{REQUIRED:YES_NO_AND_TIMING}} |
@@ -115,7 +139,7 @@ applies_to:
 
 ## 7. 親仕様の受入条件を具体化するシナリオ
 
-ACの規範文は親仕様だけに置きます。ここでは、そのACを理解・実装するための例や機能固有状態を補足します。補足がACの意味を変える場合は、親仕様を修正します。
+ACの規範文は親仕様だけに置きます。ここでは、そのACを理解・実装するための例や機能固有状態を補足します。
 
 | Parent AC | Scenario ID | 補足する状態・境界 | 期待結果への注記 |
 | --- | --- | --- | --- |
@@ -131,7 +155,7 @@ ACの規範文は親仕様だけに置きます。ここでは、そのACを理�
 
 - 適用判定: {{REQUIRED:APPLICABLE_OR_NOT_WITH_REASON}}
 - 既存状態の検出: {{REQUIRED:METHOD_OR_NONE}}
-- 移行・安全な既定値: {{REQUIRED:PROCEDURE_OR_NONE}}
+- 移行・安全な既定値: {{REQUIRED:PROCEDURE_OR_NOT_APPLICABLE}}
 - 部分失敗・再実行: {{REQUIRED:RECOVERY_OR_NONE}}
 - コードとデータのロールバック: {{REQUIRED:PROCEDURE_OR_FORWARD_FIX}}
 

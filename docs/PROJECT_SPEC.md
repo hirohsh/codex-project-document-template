@@ -5,31 +5,31 @@ title: "{{REQUIRED:PROJECT_NAME}} project specification"
 status: "draft"
 version: "0.1.0"
 last_updated: "{{REQUIRED:YYYY-MM-DD}}"
-baseline: "{{REQUIRED:GIT_COMMIT_TAG_OR_UNKNOWN_WITH_REASON}}"
 owners:
   - "{{REQUIRED:OWNER}}"
+supersedes: []
+superseded_by: null
 applies_to:
-  - "{{REQUIRED:REPOSITORY_OR_COMPONENT}}"
-source_of_truth: true
+  - "ALL"
 ---
 
 # {{REQUIRED:PROJECT_NAME}} project specification
 
-> この文書は「目標の振る舞い」の正本です。`REQUIRED` 形式の記入欄を埋め、該当しない必須節には `該当なし: 理由` と書いてください。実装方法の進捗ログは、必要な場合のみ `docs/plans/` へ分離します。
+> この文書は「目標の振る舞い」の正本です。`REQUIRED` 形式の記入欄を埋め、該当しない必須節には `該当なし: 理由` と書いてください。タスク固有のbaseline、実装手順、進捗、委任、検証結果は、必要な場合のみ `plans/<task-slug>/PLAN.md` へ分離します。
 
 <!-- section:codex-summary -->
 ## 0. Codex実行サマリー [必須]
 
-Codexが最初に読む短いタスク契約です。詳細を複製せず、後続のIDを参照します。
+Codexが正本仕様の要点を把握するための短い製品・フェーズ契約です。詳細を複製せず、後続のIDを参照します。一回限りのタスク範囲や対象REQ / ACは、現在のユーザー依頼または `plans/<task-slug>/PLAN.md` で管理し、ここへ記載しません。
 
 | 項目 | 内容 |
 | --- | --- |
-| Goal | {{REQUIRED:USER_VISIBLE_OR_SYSTEM_OUTCOME}} |
-| Context | {{REQUIRED:WHY_NOW_AND_RELEVANT_BASELINE}} |
-| Constraints | {{REQUIRED:ARCHITECTURE_COMPATIBILITY_SAFETY_BOUNDARIES}} |
-| Done when | {{REQUIRED:OBSERVABLE_COMPLETION_AND_VERIFICATION}} |
-| 今回の対象 | {{REQUIRED:REQ_AND_AC_IDS}} |
-| Non-goals | {{REQUIRED:NG_IDS}} |
+| Product outcome | {{REQUIRED:PROJECT_LEVEL_OUTCOME}} |
+| Current approved phase | {{REQUIRED:PHASE_NAME}} |
+| Context | {{REQUIRED:WHY_THIS_PRODUCT_OR_PHASE_EXISTS}} |
+| Global constraints | {{REQUIRED:ARCHITECTURE_COMPATIBILITY_SAFETY_BOUNDARIES}} |
+| Product completion | {{REQUIRED:HIGH_LEVEL_VERIFIED_STATE}} |
+| Primary REQ / AC | {{REQUIRED:CORE_REQ_AND_AC_IDS}} |
 
 ### 0.1 必ず読む情報
 
@@ -46,9 +46,11 @@ Codexが最初に読む短いタスク契約です。詳細を複製せず、後
 
 ### 0.3 実装前に照合すること
 
-- `baseline` と現在のコード差分
-- 要件ごとの `Implemented / Partial / Not found / Cannot verify`
+- 現在のExecPlanに記録されたbaselineと現在の作業ツリー
+- 要件ごとの `implemented | partial | not_found | cannot_verify`
 - 既存テストが示すAs-Isと、本仕様が示すTo-Beの差
+
+ExecPlanを使用しない小規模作業では、現在のGit状態と関連テストを同等の根拠として確認します。
 
 <!-- section:document-role -->
 ## 1. 文書の位置づけ [必須]
@@ -59,26 +61,36 @@ Codexが最初に読む短いタスク契約です。詳細を複製せず、後
 | --- | --- | --- |
 | 目標、スコープ、要件、受入条件 | この文書 | Approved以降の内容を規範とする |
 | 作業規約、コマンド、完了報告 | `AGENTS.md` と `docs/INDEX.md` | 製品要件を重複させない |
-| 現在の実装 | `baseline` 時点のコードとテスト | As-Isの証拠でありTo-Beではない |
-| API・データ契約 | {{REQUIRED:PATH_OR_THIS_DOCUMENT}} | 競合時の優先順位を明記する |
-| 実装進捗 | Active plan、または該当なし | 要件の意味を変更しない |
+| 現在の実装 | 現在のコードとテスト | As-Isの証拠でありTo-Beではない |
+| API・データ契約 | {{REQUIRED:PATH_OR_THIS_DOCUMENT}} | 競合時の扱いは `AGENTS.md` に従う |
+| 実装進捗 | 現在の作業で明示された `plans/<task-slug>/PLAN.md` | 要件の意味を変更しない |
 | 背景資料・例 | 参考資料 | 要件として扱わない |
 
 ### 1.2 矛盾時の扱い
 
-現在のユーザー指示を最優先し、その次に適用範囲内の `AGENTS.md`、Approved仕様、合意済み契約・ADR、コードによるAs-Is証拠、Draft・参考資料の順で扱います。結果を変える矛盾は推測で解消せず、`Q-*` として記録します。
+作業指示および製品情報の優先順位は、適用範囲内の `AGENTS.md` に従います。
+
+現在のユーザー指示がこの正本仕様と矛盾する場合、その指示を自動的に正本仕様の変更とは扱いません。仕様変更として承認されたことが明確でない場合は、影響するREQ、AC、TEST、Scopeを示して確認します。
+
+コードや既存テストはAs-Isの証拠であり、この文書が示すTo-Beを自動的に上書きしません。結果を変える矛盾は推測で解消せず、`Q-*` として記録します。
 
 ### 1.3 規範語
 
 | 語 | 意味 |
 | --- | --- |
-| MUST | 今回の対象。満たさなければ完了ではない |
-| SHOULD | 価値は高いが、今回実装するかをスコープで明示する |
-| MAY | 任意。明示依頼なしに今回の範囲へ含めない |
+| MUST | 仕様として必須。適用されるScope・Phaseでは満たさなければならない |
+| SHOULD | 原則として満たす。満たさない場合は理由と影響を記録する |
+| MAY | 任意。採用する場合だけ要件として扱う |
+
+特定タスクで実装する範囲は、優先度だけでなく、`SCOPE-*`、Phase、現在のユーザー依頼、ExecPlanの対象REQによって決定します。
 
 ### 1.4 文書状態
 
 `draft → review → approved → implementing → verified` を基本とします。置換した文書は `superseded` とし、後継IDを残します。`approved` 以降では、必須プレースホルダーと未解決のBlocking Questionを許可しません。
+
+`verified` 状態のREQ、AC、TESTまたはScopeの意味を変更した場合は、影響範囲に応じて文書状態を `review` または `approved` へ戻します。観測可能な振る舞いを変えない文言修正だけの場合は、versionと変更履歴を更新し、状態を維持してよいものとします。
+
+`approved` 以降で新しいBlocking Questionが見つかった場合は、影響する範囲を停止し、必要に応じて状態を `review` へ戻します。
 
 <!-- section:goals -->
 ## 2. 背景・目的・成功指標 [必須]
@@ -112,13 +124,13 @@ Codexが最初に読む短いタスク契約です。詳細を複製せず、後
 
 ### 3.1 In Scope
 
-| Scope ID | 今回作るもの | 対象要件 | フェーズ |
+| Scope ID | この仕様・フェーズで作るもの | 対象要件 | フェーズ |
 | --- | --- | --- | --- |
 | `SCOPE-001` | {{REQUIRED:SMALLEST_END_TO_END_DELIVERABLE}} | `REQ-001`, `REQ-002` | {{REQUIRED:PHASE}} |
 
 ### 3.2 Non-goals / Out of Scope
 
-| ID | 今回は作らないもの | 理由 | 再検討条件 |
+| ID | この仕様・フェーズでは作らないもの | 理由 | 再検討条件 |
 | --- | --- | --- | --- |
 | `NG-001` | {{REQUIRED:EXPLICITLY_EXCLUDED_CAPABILITY}} | {{REQUIRED:WHY_EXCLUDED}} | {{REQUIRED:TRIGGER_OR_FUTURE_PHASE}} |
 
@@ -153,11 +165,17 @@ Codexが最初に読む短いタスク契約です。詳細を複製せず、後
 <!-- section:use-cases -->
 ## 5. ユースケース・業務ルール [条件付き必須]
 
+値は `applicable | not_applicable | delegated` を使用します。Feature文書へ分離した場合は `delegated` とし、正本REQ / AC / TESTはこの文書に残したまま、詳細文書のパスを記載します。
+
 該当しない場合: `該当なし: ユーザー操作や業務ルールを持たないため` のように理由を記載します。
 
-Applicability: {{REQUIRED:APPLICABLE_OR_NOT_APPLICABLE}}
+Applicability: {{REQUIRED:APPLICABLE_OR_NOT_APPLICABLE_OR_DELEGATED}}
 
-Decision basis: {{REQUIRED:WHY_THIS_SECTION_APPLIES_OR_NOT}}
+Decision basis: {{REQUIRED:WHY_APPLICABLE_DELEGATED_OR_NOT_APPLICABLE}}
+
+Detail source: {{REQUIRED:FEATURE_SPEC_PATH_OR_NOT_APPLICABLE}}
+
+`delegated` の場合は、親REQ / AC / TESTとの境界が分かる要約だけをこの文書に残し、以下の詳細を重複させません。不要な小節は削除してよいものとします。
 
 ### 5.1 アクター
 
@@ -233,9 +251,15 @@ Decision basis: {{REQUIRED:WHY_THIS_SECTION_APPLIES_OR_NOT}}
 <!-- section:contracts -->
 ## 7. インターフェース・データ契約 [条件付き必須]
 
-Applicability: {{REQUIRED:APPLICABLE_OR_NOT_APPLICABLE}}
+値は `applicable | not_applicable | delegated` を使用します。Feature文書や独立した契約文書へ分離した場合は `delegated` とし、正本REQ / AC / TESTと高水準の契約境界はこの文書に残します。
 
-Decision basis: {{REQUIRED:WHY_THIS_SECTION_APPLIES_OR_NOT}}
+Applicability: {{REQUIRED:APPLICABLE_OR_NOT_APPLICABLE_OR_DELEGATED}}
+
+Decision basis: {{REQUIRED:WHY_APPLICABLE_DELEGATED_OR_NOT_APPLICABLE}}
+
+Detail source: {{REQUIRED:FEATURE_SPEC_OR_CONTRACT_PATH_OR_NOT_APPLICABLE}}
+
+`delegated` の場合は、親REQ / AC / TESTと高水準の契約境界だけをこの文書に残し、以下の詳細を重複させません。不要な小節は削除してよいものとします。
 
 ### 7.1 UI・操作状態
 
@@ -295,13 +319,14 @@ Decision basis: {{REQUIRED:WHY_THIS_SECTION_APPLIES_OR_NOT}}
 
 ### 8.2 Definition of Done
 
-- [ ] すべてのMUST要件が `implemented` 以上である
-- [ ] すべてのMUST要件のACに成功したTESTがある
+- [ ] 対象Scopeに含まれるすべての要件が `implemented` 以上である
+- [ ] 対象Scopeに含まれるすべてのACに、成功したTESTまたは承認済みの代替証拠がある
+- [ ] 対象Scopeに適用されるすべてのMUST要件を満たしている
+- [ ] 未完了のSHOULDまたはMAY要件は、Non-goalsまたは後続フェーズとして明記されている
 - [ ] 正常系、主要な異常系、境界値、互換性を検証した
 - [ ] 仕様、コード、テスト、ユーザー向け文言が整合している
 - [ ] 移行・ロールバックの適用有無を確認した
 - [ ] 実行した検証と未実行項目を証跡へ記録した
-- [ ] `python3 scripts/validate_docs.py --strict` が成功した
 - [ ] {{REQUIRED:PROJECT_SPECIFIC_DONE_CONDITION}}
 
 ### 8.3 完了に含めないもの
@@ -319,7 +344,15 @@ Decision basis: {{REQUIRED:WHY_THIS_SECTION_APPLIES_OR_NOT}}
 | `TEST-001` | `AC-001` | {{REQUIRED:TEST_TYPE}} | `{{REQUIRED:EXACT_COMMAND_OR_STEPS}}` | {{REQUIRED:EXIT_STATUS_COUNT_OR_OBSERVABLE_RESULT}} | {{REQUIRED:PASS_COLON_REPORT_PATH_OR_PENDING}} |
 | `TEST-002` | `AC-002` | {{REQUIRED:TEST_TYPE}} | `{{REQUIRED:EXACT_COMMAND_OR_STEPS}}` | {{REQUIRED:THRESHOLD}} | {{REQUIRED:PASS_COLON_REPORT_PATH_OR_PENDING}} |
 
-`status: verified` へ進める時は、対象MUST要件の証跡を `pass: <検証記録パスまたは再現可能な結果要約>` の形式へ更新します。`pass` だけでは証跡になりません。
+証跡には次のいずれかを記載します。
+
+- `pending`
+- `pass: <検証記録パスまたは再現可能な結果要約>`
+- `fail: <検証記録パスまたは再現可能な結果要約>`
+- `blocked: <理由と判断者または完了Gate>`
+- `not_run: <理由と完了Gate>`
+
+`status: verified` へ進める時は、対象Scopeに含まれる要件と、適用されるMUST要件の証跡を `pass: ...` へ更新します。`pass` だけでは証跡になりません。
 
 ### 9.2 実行環境・テストデータ
 
@@ -328,13 +361,13 @@ Decision basis: {{REQUIRED:WHY_THIS_SECTION_APPLIES_OR_NOT}}
 | OS / device / runtime | {{REQUIRED:VERSION_OR_MATRIX}} |
 | データセット | {{REQUIRED:FIXTURE_SIZE_SEED_OR_SAMPLE}} |
 | 外部サービス | {{REQUIRED:MOCK_SANDBOX_OR_NONE}} |
-| 基準コミット | {{REQUIRED:GIT_SHA}} |
 
-### 9.3 ベースライン検証
+### 9.3 検証前提
 
-- 変更前コマンド: `{{REQUIRED:COMMAND}}`
-- 期待結果: {{REQUIRED:EXPECTED_RESULT}}
-- 既知の失敗: {{REQUIRED:NONE_OR_ISSUE_WITH_EVIDENCE}}
+- 共通の前提条件: {{REQUIRED:REQUIRED_ENVIRONMENT_DATA_OR_SETUP}}
+- 共通の検証コマンドは `docs/INDEX.md` のWorking commandsを参照する
+- タスク開始時のGit SHA、変更前コマンド、既知の失敗、作業ツリー状態はExecPlanへ記録する
+- ExecPlanを使用しない小規模作業では、完了報告に同等の情報を記録する
 
 ### 9.4 手動確認
 
@@ -383,26 +416,25 @@ Decision basis: {{REQUIRED:WHY_THIS_SECTION_APPLIES_OR_NOT}}
 - 元に戻せない変更: {{REQUIRED:NONE_OR_EXPLICIT_LIST}}
 
 <!-- section:implementation -->
-## 11. 実装順序 [必須]
+## 11. 高水準の実装制約・フェーズゲート [条件付き必須]
 
-各STEPは独立してビルド・検証できる高水準の段階にします。詳細な進捗管理が必要な場合は `docs/plans/_IMPLEMENTATION_PLAN_TEMPLATE.md` からActive planを作成し、ここでは要件、順序制約、フェーズゲートだけを正本として残します。
+Applicability: {{REQUIRED:APPLICABLE_OR_NOT_APPLICABLE}}
 
-| ID | 目的 | 対象要件 | 依存 | 想定変更箇所 | 検証 | 完了ゲート |
-| --- | --- | --- | --- | --- | --- | --- |
-| `STEP-001` | 現状照合とベースライン確認 | 全体 | なし | 読み取りのみ | ベースラインコマンド | 差分と既知の失敗を記録 |
-| `STEP-002` | {{REQUIRED:SMALLEST_END_TO_END_SLICE}} | `REQ-001` | `STEP-001` | {{REQUIRED:LIKELY_PATHS_NOT_FIXED_IMPLEMENTATION}} | `TEST-001` | `AC-001` を満たす |
-| `STEP-003` | {{REQUIRED:EDGE_MIGRATION_OR_HARDENING}} | `REQ-002` | `STEP-002` | {{REQUIRED:LIKELY_PATHS}} | `TEST-002` | `AC-002` を満たす |
+Decision basis: {{REQUIRED:WHY_ORDER_OR_GATE_IS_NORMATIVE_OR_NOT}}
+
+この節には、製品仕様、移行、安全性、互換性のために必要な順序制約だけを記載します。タスク固有のbaseline、変更ファイル、実装手順、進捗、並列実行、サブエージェント委任は `plans/_IMPLEMENTATION_PLAN_TEMPLATE.md` を基に作成する `plans/<task-slug>/PLAN.md` へ記録します。
+
+製品上の順序制約がない場合は `Applicability: not_applicable` とし、実装順序は各ExecPlanで決定します。
+
+| ID | 必須の順序・目的 | 対象要件 | 依存 | 検証 | 完了ゲート |
+| --- | --- | --- | --- | --- | --- |
+| `STEP-001` | {{REQUIRED:NORMATIVE_ORDER_OR_MIGRATION_STEP}} | {{REQUIRED:REQ_IDS}} | {{REQUIRED:STEP_IDS_OR_NONE}} | {{REQUIRED:TEST_IDS_OR_GATE}} | {{REQUIRED:OBSERVABLE_GATE}} |
 
 ### 11.1 フェーズゲート
 
 | Gate ID | 開始条件 | 完了条件 | 次へ進めない条件 |
 | --- | --- | --- | --- |
-| `GATE-001` | `STEP-001` 完了 | {{REQUIRED:VERIFIED_VERTICAL_SLICE}} | {{REQUIRED:BLOCKER_OR_FAILED_TEST}} |
-
-### 11.2 並列実装
-
-- 並列可能: {{REQUIRED:INDEPENDENT_SCOPES_OR_NONE}}
-- 同時編集禁止: {{REQUIRED:SHARED_FILES_DATA_OR_NONE}}
+| `GATE-001` | {{REQUIRED:START_CONDITION}} | {{REQUIRED:COMPLETION_CONDITION}} | {{REQUIRED:BLOCKER_OR_FAILED_TEST}} |
 
 <!-- section:risks-decisions -->
 ## 12. リスクと設計判断 [条件付き必須]
@@ -418,6 +450,8 @@ Decision basis: {{REQUIRED:WHY_THIS_SECTION_APPLIES_OR_NOT}}
 | `RISK-001` | {{REQUIRED:TRIGGER}} | {{REQUIRED:IMPACT}} | {{REQUIRED:LOW_MEDIUM_OR_HIGH}} | {{REQUIRED:MITIGATION}} | {{REQUIRED:SIGNAL}} | {{REQUIRED:OWNER}} |
 
 ### 12.2 決定事項
+
+この節の `DEC-*` は、Scope、要件、受入条件など製品仕様上の決定を記録します。複数機能、複数リリース、または将来の実装へ継続的に影響する技術判断はADRへ分離します。実装中だけ必要な局所判断はExecPlanのDecision Logへ記録します。
 
 | ID | 決定 | 理由 | 影響 | 詳細ADR |
 | --- | --- | --- | --- | --- |
@@ -447,12 +481,12 @@ Decision basis: {{REQUIRED:WHY_THIS_SECTION_APPLIES_OR_NOT}}
 <!-- section:traceability -->
 ## 14. トレーサビリティ [必須]
 
-正本仕様を `verified` にする時は、MUST要件の証跡も `pass: <検証記録パスまたは再現可能な結果要約>` とします。
+正本仕様を `verified` にする時は、対象Scopeに含まれる要件と、適用されるMUST要件の証跡を `pass: <検証記録パスまたは再現可能な結果要約>` とします。
 
-| 要件 | Scope | 受入条件 | 検証 | 実装STEP | 証跡 |
+| 要件 | Scope | 受入条件 | 検証 | 規範STEP / Gate | 証跡 |
 | --- | --- | --- | --- | --- | --- |
-| `REQ-001` | `SCOPE-001` | `AC-001` | `TEST-001` | `STEP-002` | pending |
-| `REQ-002` | `SCOPE-001` | `AC-002` | `TEST-002` | `STEP-003` | pending |
+| `REQ-001` | `SCOPE-001` | `AC-001` | `TEST-001` | {{REQUIRED:STEP_GATE_OR_NOT_APPLICABLE}} | pending |
+| `REQ-002` | `SCOPE-001` | `AC-002` | `TEST-002` | {{REQUIRED:STEP_GATE_OR_NOT_APPLICABLE}} | pending |
 
 <!-- section:references -->
 ## 15. 参考資料・変更履歴 [節は必須・参考資料の内容は任意]
